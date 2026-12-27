@@ -14,6 +14,11 @@ function readJson(file, fallback){try{return JSON.parse(fs.readFileSync(file,"ut
 let cache = readJson(CACHE_FILE, []);
 let lastUpdated = null;
 
+function extractDeadline(text=""){
+  const match = text.match(/(?:last\s*date|apply\s*by|deadline|closes?\s*on)[:\-\s]*([0-3]?\d\s+[A-Za-z]{3,9}(?:\s+\d{4})?|[0-3]?\d[\/\-][0-1]?\d[\/\-]\d{2,4})/i);
+  return match ? match[1].trim() : null;
+}
+
 async function refreshJobs(){
   const feeds = readJson(FEEDS_FILE, []);
   const found = [];
@@ -22,14 +27,16 @@ async function refreshJobs(){
       const parsed = await parser.parseURL(feed.url);
       for(const item of (parsed.items||[])){
         const title = item.title || "Government recruitment update";
+        const summary = item.contentSnippet || item.content || "";
         const link = item.link || feed.url;
+        const deadline = extractDeadline(title + " " + summary);
         found.push({
           id: Buffer.from(link).toString("base64url").slice(0,24),
           title, department:feed.department, region:feed.region,
           category:feed.category || "Recruitment",
           date:item.isoDate || item.pubDate || null,
-          deadline:null, qualification:"Check official notification",
-          location:feed.region, summary:item.contentSnippet || item.content || "",
+          deadline, qualification:"Check official notification",
+          location:feed.region, summary,
           link, source:feed.name, verifiedSource:feed.official === true
         });
       }
