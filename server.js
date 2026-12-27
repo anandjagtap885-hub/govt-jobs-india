@@ -44,14 +44,23 @@ function extractSalary(text = "") {
 function extractQualification(text = "") {
   const found = [];
   const rules = [
+    // Direct Qualification Keywords
     [/\b10th\b|\bmatric\b|\bssc\s*pass\b/i, "10th Pass"],
     [/\b12th\b|\bhsc\b|\bintermediate\b/i, "12th Pass"],
     [/\biti\b/i, "ITI"],
     [/\bdiploma\b/i, "Diploma"],
-    [/\bb\.?tech\b|\bb\.?e\.?\b|\bengineering\b/i, "B.Tech / Engineering"],
+    [/\bb\.?tech\b|\bb\.?e\.?\b|\bengineering\b|\bengineer\b/i, "B.Tech / Engineering"],
     [/\bgraduate\b|\bbachelor\b|\bb\.?a\b|\bb\.?sc\b|\bb\.?com\b/i, "Graduate"],
     [/\bpost\s*graduate\b|\bmaster\b|\bm\.?tech\b|\bmba\b|\bm\.?sc\b/i, "Post Graduate"],
-    [/\bmbbs\b|\bnursing\b|\bb\.?pharm\b/i, "Medical / Nursing"]
+    [/\bmbbs\b|\bnursing\b|\bb\.?pharm\b/i, "Medical / Nursing"],
+
+    // Smart Exam / Post-based Tagging
+    [/\bmts\b|\bgd\s*constable\b|\bgroup\s*d\b|\bgds\b|\bpeon\b|\bhelper\b|\bcleaner\b/i, "10th Pass"],
+    [/\bchsl\b|\bnda\b|\bconstable\b|\bstenographer\b|\bclerk\b|\btypist\b/i, "12th Pass"],
+    [/\bapprentice\b|\btechnician\b|\balp\b|\bfitter\b|\belectrician\b|\bwelder\b/i, "ITI"],
+    [/\bje\b|\bjunior\s*engineer\b|\bpolytechnic\b/i, "Diploma"],
+    [/\bcgl\b|\bupsc\b|\bias\b|\bips\b|\bcds\b|\bibps\b|\bsbi\b|\brbi\b|\bmpsc\b|\buppsc\b|\bmppsc\b|\bbpsc\b|\bsub\s*inspector\b|\bsi\b|\bofficer\b|\bassistant\b|\bssc\s*officer\b/i, "Graduate"],
+    [/\bassistant\s*professor\b|\bprofessor\b|\blecturer\b|\bprincipal\b|\btre\b/i, "Post Graduate"]
   ];
   for (const [regex, label] of rules) {
     if (regex.test(text) && !found.includes(label)) found.push(label);
