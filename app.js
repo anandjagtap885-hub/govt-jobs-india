@@ -10,7 +10,7 @@ async function load(){
     $("#jobCount").textContent=data.count;$("#feedCount").textContent=data.feedCount;
     $("#updated").textContent=data.lastUpdated?"Last feed check: "+new Date(data.lastUpdated).toLocaleString("en-IN"):"No successful feed check yet";
     if(!data.jobs.length){jobsEl.innerHTML='<div class="empty">No matching updates found. Try another search or check back after sources are configured.</div>';return;}
-    jobsEl.innerHTML=data.jobs.map(j=>`<article class="job"><div><h3>${esc(j.title)}</h3><div class="meta"><span class="pill">${esc(j.region)}</span><span>${esc(j.department||"Department not specified")}</span><span>Published: ${fmt(j.date)}</span><span>Source: ${esc(j.source||"Feed")}</span></div><p class="summary">${esc(j.summary).slice(0,260)}</p></div><a class="apply" href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">Open source ↗</a></article>`).join("");
+    jobsEl.innerHTML=data.jobs.map(j=>`<article class="job"><div><h3>${esc(j.title)}</h3><div class="meta"><span class="pill">${esc(j.region)}</span><span>${esc(j.department||"Department not specified")}</span><span>Published: ${fmt(j.date)}</span><span>Source: ${esc(j.source||"Feed")}</span></div><p class="summary">${esc(j.summary).slice(0,260)}</p></div><a class="apply" href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">Apply Now ↗</a></article>`).join("");
   }catch(e){jobsEl.innerHTML='<div class="empty">Could not load updates. Check the server and configured feeds.</div>';}
 }
 $("#searchBtn").addEventListener("click",load);
