@@ -4,9 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Government Jobs India - recruitment updates for Central and State government jobs across India.">
-  <title>Govt Jobs India</title>
+  <title>Govt Jobs India — Central & State Recruitment Updates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <style>
+    body, button, input, select { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important; }
     .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
     .tab-btn{padding:8px 14px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:.9rem;font-weight:600;cursor:pointer;}
     .tab-btn.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8;}
@@ -53,6 +57,18 @@
       </div>
     </section>
 
+    <!-- WhatsApp & Telegram Daily Alerts Banner -->
+    <section class="alert-banner">
+      <div class="alert-text">
+        <strong>Never miss a Government Job!</strong>
+        <span>Get daily recruitment alerts, admit cards & results directly on your phone.</span>
+      </div>
+      <div class="alert-actions">
+        <a href="https://whatsapp.com/channel/YOUR_CHANNEL_LINK" target="_blank" rel="noopener noreferrer" class="btn-wa">Join WhatsApp</a>
+        <a href="https://t.me/YOUR_TELEGRAM_LINK" target="_blank" rel="noopener noreferrer" class="btn-tg">Join Telegram</a>
+      </div>
+    </section>
+
     <section class="stats">
       <div><b id="jobCount">—</b><span>matching updates</span></div>
       <div><b>5+</b><span>coverage regions</span></div>
@@ -96,21 +112,99 @@
       <button id="loadMoreBtn">Load More Jobs</button>
     </div>
 
-    <section class="official-links" style="margin:28px 0;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
-      <h3 style="margin:0 0 12px;font-size:1.1rem;color:#0f172a;">Quick Official Portals</h3>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;">
-        <a href="https://ssc.gov.in/" target="_blank" rel="noopener noreferrer">SSC Official</a>
-        <a href="https://upsc.gov.in/" target="_blank" rel="noopener noreferrer">UPSC Official</a>
-        <a href="https://indianrailways.gov.in/" target="_blank" rel="noopener noreferrer">Indian Railways</a>
-        <a href="https://mpsc.gov.in/" target="_blank" rel="noopener noreferrer">MPSC Maharashtra</a>
+    <!-- Qualification & Top Boards Grid -->
+    <section class="browse-grid">
+      <div class="browse-card">
+        <h3>Browse by Qualification</h3>
+        <div class="chip-group">
+          <button data-q="10th">10th Pass Jobs</button>
+          <button data-q="12th">12th Pass Jobs</button>
+          <button data-q="Graduate">Graduate Jobs</button>
+          <button data-q="ITI">ITI / Diploma</button>
+          <button data-q="Engineering">Engineering</button>
+        </div>
+      </div>
+      <div class="browse-card">
+        <h3>Top Exam Boards</h3>
+        <div class="chip-group">
+          <button data-q="SSC">SSC</button>
+          <button data-q="UPSC">UPSC</button>
+          <button data-q="RRB">RRB Railway</button>
+          <button data-q="MPSC">MPSC</button>
+          <button data-q="IBPS">IBPS Bank</button>
+          <button data-q="Army">Indian Army</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="official-links">
+      <h3>Quick Official Portals</h3>
+      <div class="portal-links">
+        <a href="https://ssc.gov.in/" target="_blank" rel="noopener noreferrer">SSC Official ↗</a>
+        <a href="https://upsc.gov.in/" target="_blank" rel="noopener noreferrer">UPSC Official ↗</a>
+        <a href="https://indianrailways.gov.in/" target="_blank" rel="noopener noreferrer">Indian Railways ↗</a>
+        <a href="https://mpsc.gov.in/" target="_blank" rel="noopener noreferrer">MPSC Maharashtra ↗</a>
+        <a href="https://www.ibps.in/" target="_blank" rel="noopener noreferrer">IBPS Official ↗</a>
       </div>
     </section>
   </main>
 
-  <footer style="text-align:center;padding:20px;color:#64748b;font-size:.9rem;">
-    <p>Govt Jobs India — Always verify details on the official recruitment website before applying.</p>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <button type="button" onclick="openInfoModal('about')">About Us</button>
+        <button type="button" onclick="openInfoModal('privacy')">Privacy Policy</button>
+        <button type="button" onclick="openInfoModal('disclaimer')">Disclaimer</button>
+      </div>
+      <p>© 2026 Govt Jobs India. Always verify details on the official recruitment website before applying.</p>
+    </div>
   </footer>
 
+  <!-- Info Popup Modal -->
+  <div id="infoModal" class="info-modal" onclick="if(event.target===this)closeInfoModal()">
+    <div class="info-modal-box">
+      <button type="button" class="info-close" onclick="closeInfoModal()">×</button>
+      <h3 id="infoModalTitle">Information</h3>
+      <p id="infoModalBody"></p>
+    </div>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button id="backToTop" title="Back to top" aria-label="Back to top">↑</button>
+
   <script src="/app.js"></script>
+  <script>
+    const INFO_CONTENT = {
+      about: {
+        title: "About Us",
+        body: "Govt Jobs India is an independent job aggregation portal designed to help students and job seekers easily discover the latest Central and State government recruitment notices, admit cards, and exam results in one place."
+      },
+      privacy: {
+        title: "Privacy Policy",
+        body: "We do not collect personal information, passwords, or payment details. Any jobs you bookmark using the Save button are stored locally inside your own browser using localStorage."
+      },
+      disclaimer: {
+        title: "Disclaimer",
+        body: "Govt Jobs India is not affiliated with any government agency or recruitment board. We aggregate public RSS feeds for informational purposes only. Candidates must always verify eligibility, fees, vacancies, and deadlines on the official government website before applying."
+      }
+    };
+    function openInfoModal(type){
+      const d = INFO_CONTENT[type];
+      if(!d) return;
+      document.getElementById("infoModalTitle").textContent = d.title;
+      document.getElementById("infoModalBody").textContent = d.body;
+      document.getElementById("infoModal").style.display = "flex";
+    }
+    function closeInfoModal(){
+      document.getElementById("infoModal").style.display = "none";
+    }
+    const topBtn = document.getElementById("backToTop");
+    window.addEventListener("scroll", () => {
+      topBtn.style.display = window.scrollY > 400 ? "flex" : "none";
+    });
+    topBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
 </body>
 </html>
