@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://govt-jobs-india.onrender.com/sitemap.xml
