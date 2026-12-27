@@ -38,6 +38,26 @@ function cleanText(text = "") {
     .trim();
 }
 
+function getOfficialUrl(job) {
+  if (job.officialDirect && job.link) return job.link;
+  const text = ((job.title || "") + " " + (job.department || "")).toLowerCase();
+  if (/\bssc\b|staff selection/.test(text)) return "https://ssc.gov.in/";
+  if (/\bupsc\b|union public service/.test(text)) return "https://upsc.gov.in/";
+  if (/\brrb\b|\brailway\b|indian railways/.test(text)) return "https://indianrailways.gov.in/";
+  if (/\bmpsc\b/.test(text)) return "https://mpsc.gov.in/";
+  if (/\buppsc\b/.test(text)) return "https://uppsc.up.nic.in/";
+  if (/\bmppsc\b/.test(text)) return "https://mppsc.mp.gov.in/";
+  if (/\bbpsc\b/.test(text)) return "https://bpsc.bihar.gov.in/";
+  if (/\bibps\b/.test(text)) return "https://www.ibps.in/";
+  if (/\bsbi\b/.test(text)) return "https://sbi.co.in/web/careers";
+  if (/\brbi\b/.test(text)) return "https://opportunities.rbi.org.in/";
+  if (/\bindian army\b|\bagniveer\b/.test(text)) return "https://joinindianarmy.nic.in/";
+  if (/\bindian navy\b/.test(text)) return "https://www.joinindiannavy.gov.in/";
+  if (/\bair force\b|\bafcat\b/.test(text)) return "https://afcat.cdac.in/";
+  if (/\bpost office\b|\bgds\b|\bindia post\b/.test(text)) return "https://indiapostgdsonline.gov.in/";
+  return null;
+}
+
 function formatDate(d) {
   if (!d) return "Recent";
   const dt = new Date(d);
@@ -67,7 +87,7 @@ function ensureJobModal() {
       </table>
       <p class="job-modal-summary" id="jmSummary"></p>
       <div class="job-modal-actions">
-        <a id="jmApplyLink" href="#" target="_blank" rel="noopener noreferrer" class="apply-btn">Open Official Notification ↗</a>
+        <a id="jmApplyLink" href="#" target="_blank" rel="noopener noreferrer" class="apply-btn">Apply on Official Site ↗</a>
         <button type="button" id="jmSaveBtn" class="save-btn">☆ Save Job</button>
       </div>
     </div>
@@ -79,7 +99,7 @@ function ensureJobModal() {
 
 function openJobDetails(job) {
   ensureJobModal();
-  document.getElementById("jmCategory").textContent = job.category || "Recruitment";
+  document.getElementById("jmCategory").textContent = job.featured ? "★ Featured Official" : (job.category || "Recruitment");
   document.getElementById("jmTitle").textContent = cleanText(job.title);
   document.getElementById("jmDept").textContent = job.department || "Government Department";
   document.getElementById("jmRegion").textContent = job.region || "All India";
@@ -96,9 +116,12 @@ function openJobDetails(job) {
   document.getElementById("jmSummary").textContent =
     (summary && norm(summary) !== norm(titleClean) && !summary.toLowerCase().startsWith(titleClean.toLowerCase().slice(0, 35)))
       ? summary
-      : "Click the button below to view the complete official notification, exam pattern, application fee, and apply link.";
+      : "Click the button below to visit the official portal / full notice, check eligibility, fee, and apply.";
 
-  document.getElementById("jmApplyLink").href = job.link || "#";
+  const officialUrl = getOfficialUrl(job);
+  const applyBtn = document.getElementById("jmApplyLink");
+  applyBtn.href = officialUrl || job.link || "#";
+  applyBtn.textContent = officialUrl ? "Apply on Official Site ↗" : "View Full Notice ↗";
 
   const saveBtn = document.getElementById("jmSaveBtn");
   const updateModalSave = () => {
@@ -140,6 +163,7 @@ function renderJobs() {
   for (const job of slice) {
     const card = document.createElement("article");
     card.className = "job";
+    if (job.featured) card.style.borderLeftColor = "#16a34a";
 
     const title = cleanText(job.title);
     const rawSummary = cleanText(job.summary);
@@ -148,7 +172,12 @@ function renderJobs() {
       !rawSummary.toLowerCase().startsWith(title.toLowerCase().slice(0, 35));
     const saved = isSaved(job.id);
 
+    const officialUrl = getOfficialUrl(job);
+    const targetUrl = officialUrl || job.link;
+    const btnLabel = officialUrl ? "Official Site ↗" : "Read Notice ↗";
+
     card.innerHTML = `
+      ${job.featured ? `<div style="display:inline-block;background:#dcfce7;color:#166534;font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px;">★ Official Direct Portal</div>` : ""}
       <h3>${title}</h3>
       <div class="meta">
         <span>${job.region || "India"}</span>
@@ -161,7 +190,7 @@ function renderJobs() {
       ${showSummary ? `<p class="summary">${rawSummary.slice(0, 180)}${rawSummary.length > 180 ? "…" : ""}</p>` : ""}
       <div class="job-actions">
         <button type="button" class="details-btn">View Details</button>
-        <a href="${job.link}" target="_blank" rel="noopener noreferrer" class="apply-link">Apply / Official ↗</a>
+        <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="apply-link">${btnLabel}</a>
         <button type="button" class="save-btn ${saved ? "saved" : ""}">${saved ? "★ Saved" : "☆ Save"}</button>
       </div>
     `;
