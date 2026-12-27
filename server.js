@@ -7,6 +7,7 @@ const parser = new Parser({ timeout: 12000 });
 const PORT = process.env.PORT || 3000;
 const FEEDS_FILE = path.join(__dirname, "feeds.json");
 const CACHE_FILE = path.join(__dirname, "cache.json");
+const FEATURED_FILE = path.join(__dirname, "featured-jobs.json");
 app.use(express.static(__dirname));
 app.use(express.json());
 
@@ -16,7 +17,6 @@ function readJson(file, fallback) {
 let cache = readJson(CACHE_FILE, []);
 let lastUpdated = null;
 
-// Sirf last 90 din ki jobs rakhne ke liye
 const MAX_AGE_DAYS = 90;
 
 function extractDeadline(text = "") {
@@ -44,7 +44,6 @@ function extractSalary(text = "") {
 function extractQualification(text = "") {
   const found = [];
   const rules = [
-    // Direct Qualification Keywords
     [/\b10th\b|\bmatric\b|\bssc\s*pass\b/i, "10th Pass"],
     [/\b12th\b|\bhsc\b|\bintermediate\b/i, "12th Pass"],
     [/\biti\b/i, "ITI"],
@@ -53,8 +52,6 @@ function extractQualification(text = "") {
     [/\bgraduate\b|\bbachelor\b|\bb\.?a\b|\bb\.?sc\b|\bb\.?com\b/i, "Graduate"],
     [/\bpost\s*graduate\b|\bmaster\b|\bm\.?tech\b|\bmba\b|\bm\.?sc\b/i, "Post Graduate"],
     [/\bmbbs\b|\bnursing\b|\bb\.?pharm\b/i, "Medical / Nursing"],
-
-    // Smart Exam / Post-based Tagging
     [/\bmts\b|\bgd\s*constable\b|\bgroup\s*d\b|\bgds\b|\bpeon\b|\bhelper\b|\bcleaner\b/i, "10th Pass"],
     [/\bchsl\b|\bnda\b|\bconstable\b|\bstenographer\b|\bclerk\b|\btypist\b/i, "12th Pass"],
     [/\bapprentice\b|\btechnician\b|\balp\b|\bfitter\b|\belectrician\b|\bwelder\b/i, "ITI"],
@@ -127,7 +124,10 @@ app.get("/api/jobs", (req, res) => {
   const q = (req.query.q || "").toLowerCase();
   const region = req.query.region || "All";
   const category = req.query.category || "All";
-  const jobs = cache.filter(j =>
+  const featured = readJson(FEATURED_FILE, []).map(j => ({ ...j, featured: true }));
+  const combined = [...featured, ...cache];
+
+  const jobs = combined.filter(j =>
     (region === "All" || j.region === region) &&
     (category === "All" || j.category === category) &&
     (!q || [j.title, j.department, j.summary, j.qualification].join(" ").toLowerCase().includes(q))
