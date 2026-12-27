@@ -42,15 +42,10 @@ function getOfficialUrl(job) {
   if (job.officialDirect && job.link) return job.link;
   const text = ((job.title || "") + " " + (job.department || "") + " " + (job.summary || "")).toLowerCase();
 
-  // Central Commissions & Civil Services
   if (/\bssc\b|staff selection/.test(text)) return "https://ssc.gov.in/";
   if (/\bupsc\b|union public service|\bias\b|\bips\b|\bnda\b|\bcds\b/.test(text)) return "https://upsc.gov.in/";
   if (/\bnta\b|national testing/.test(text)) return "https://nta.ac.in/";
-
-  // Railways
   if (/\brrb\b|\brailway\b|indian railways|\brrc\b|\balp\b|\bntpc\b|\bgroup d\b/.test(text)) return "https://indianrailways.gov.in/";
-
-  // Banking & Insurance
   if (/\bibps\b/.test(text)) return "https://www.ibps.in/";
   if (/\bsbi\b|state bank/.test(text)) return "https://sbi.co.in/web/careers";
   if (/\brbi\b|reserve bank/.test(text)) return "https://opportunities.rbi.org.in/";
@@ -58,8 +53,6 @@ function getOfficialUrl(job) {
   if (/\blic\b|lic hfl/.test(text)) return "https://licindia.in/careers";
   if (/\buiic\b|united india/.test(text)) return "https://uiic.co.in/en/careers";
   if (/\bniacl\b|new india assurance/.test(text)) return "https://www.newindia.co.in/portal/readMore/Careers";
-
-  // Defence & Police
   if (/\bindian army\b|\bagniveer\b/.test(text)) return "https://joinindianarmy.nic.in/";
   if (/\bindian navy\b/.test(text)) return "https://www.joinindiannavy.gov.in/";
   if (/\bair force\b|\bafcat\b|\biat\b/.test(text)) return "https://afcat.cdac.in/";
@@ -69,22 +62,16 @@ function getOfficialUrl(job) {
   if (/\bcrpf\b/.test(text)) return "https://rect.crpf.gov.in/";
   if (/\bbsf\b/.test(text)) return "https://rectt.bsf.gov.in/";
   if (/\bcisf\b/.test(text)) return "https://cisfrectt.cisf.gov.in/";
-
-  // Post Office & Central PSUs
   if (/\bpost office\b|\bgds\b|\bindia post\b/.test(text)) return "https://indiapostgdsonline.gov.in/";
   if (/\bfci\b|food corporation/.test(text)) return "https://fci.gov.in/";
   if (/\bbhel\b/.test(text)) return "https://careers.bhel.in/";
   if (/\bongc\b/.test(text)) return "https://ongcindia.com/web/eng/career";
   if (/\bntpc\b/.test(text) && !/\brailway\b|\brrb\b/.test(text)) return "https://careers.ntpc.co.in/";
   if (/\baai\b|airports authority/.test(text)) return "https://www.aai.aero/en/careers/recruitment";
-
-  // Teaching & Medical
   if (/\bctet\b/.test(text)) return "https://ctet.nic.in/";
   if (/\bkvs\b|kendriya vidyalaya/.test(text)) return "https://kvsangathan.nic.in/";
   if (/\bnvs\b|navodaya/.test(text)) return "https://navodaya.gov.in/";
   if (/\baiims\b/.test(text)) return "https://www.aiimsexams.ac.in/";
-
-  // State PSCs & State Boards
   if (/\bmpsc\b|maharashtra/.test(text)) return "https://mpsc.gov.in/";
   if (/\buppsc\b/.test(text)) return "https://uppsc.up.nic.in/";
   if (/\bupsssc\b/.test(text)) return "https://upsssc.gov.in/";
@@ -101,9 +88,41 @@ function getOfficialUrl(job) {
   if (/\bwbpsc\b|west bengal/.test(text)) return "https://psc.wb.gov.in/";
   if (/\bopsc\b|odisha/.test(text)) return "https://www.opsc.gov.in/";
   if (/\bdsssb\b/.test(text)) return "https://dsssb.delhi.gov.in/";
-
-  // Fallback: agar upar se kuch match na ho to job ka original link khulega
   return null;
+}
+
+function getApplySteps(job, isDirect) {
+  const cat = (job.category || "Recruitment").toLowerCase();
+  if (cat.includes("admit")) {
+    return [
+      "Neeche diye gaye button se official website open karein.",
+      "Website par 'Admit Card' ya 'Download Hall Ticket' section par click karein.",
+      "Apna Registration Number / Roll Number aur Date of Birth enter karein.",
+      "Admit card download karke uska print out nikal lein."
+    ];
+  }
+  if (cat.includes("result")) {
+    return [
+      "Neeche diye gaye button se official website open karein.",
+      "Website par 'Result' ya 'Merit List' section mein apni exam ka link chunein.",
+      "PDF file download karein ya apna Roll Number daal kar result check karein.",
+      "Aage ke process ke liye result copy save rakhein."
+    ];
+  }
+  if (isDirect) {
+    return [
+      "Neeche 'Apply on Official Site' button par click karein.",
+      "New Registration (ya OTR) complete karein, agar pehle se account hai to Login karein.",
+      "Apni personal, education details bharein aur photo/signature upload karein.",
+      "Application fee online pay karein (agar lagu ho) aur form submit karke printout save karein."
+    ];
+  }
+  return [
+    "Neeche diye gaye button se official website / notice open karein.",
+    "Website ke 'Recruitment / Careers / Notice' section mein jaakar is vacancy ka PDF padhein.",
+    "'Apply Online' link par click karke New Registration / Login karein.",
+    "Saari details bharein, documents upload karein, fee pay karein aur final form submit karein."
+  ];
 }
 
 function formatDate(d) {
@@ -134,6 +153,10 @@ function ensureJobModal() {
         <tr><th>Published On</th><td id="jmDate">—</td></tr>
       </table>
       <p class="job-modal-summary" id="jmSummary"></p>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:16px;">
+        <div style="font-size:0.88rem;font-weight:800;color:#0f172a;margin-bottom:6px;">How to Apply (Step-by-Step)</div>
+        <ol id="jmSteps" style="margin:0;padding-left:18px;font-size:0.86rem;color:#334155;line-height:1.6;"></ol>
+      </div>
       <div class="job-modal-actions">
         <a id="jmApplyLink" href="#" target="_blank" rel="noopener noreferrer" class="apply-btn">Apply on Official Site ↗</a>
         <button type="button" id="jmSaveBtn" class="save-btn">☆ Save Job</button>
@@ -164,9 +187,13 @@ function openJobDetails(job) {
   document.getElementById("jmSummary").textContent =
     (summary && norm(summary) !== norm(titleClean) && !summary.toLowerCase().startsWith(titleClean.toLowerCase().slice(0, 35)))
       ? summary
-      : "Click the button below to visit the official portal / full notice, check eligibility, fee, and apply.";
+      : "Apply karne se pehle official notification mein eligibility, age relaxation, aur fee check kar lein.";
 
   const officialUrl = getOfficialUrl(job);
+  const stepsList = getApplySteps(job, Boolean(job.officialDirect));
+  const stepsEl = document.getElementById("jmSteps");
+  stepsEl.innerHTML = stepsList.map(s => `<li>${s}</li>`).join("");
+
   const applyBtn = document.getElementById("jmApplyLink");
   applyBtn.href = officialUrl || job.link || "#";
   applyBtn.textContent = officialUrl ? "Apply on Official Site ↗" : "View Full Notice ↗";
@@ -237,7 +264,7 @@ function renderJobs() {
       </div>
       ${showSummary ? `<p class="summary">${rawSummary.slice(0, 180)}${rawSummary.length > 180 ? "…" : ""}</p>` : ""}
       <div class="job-actions">
-        <button type="button" class="details-btn">View Details</button>
+        <button type="button" class="details-btn">View Details & Apply Steps</button>
         <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="apply-link">${btnLabel}</a>
         <button type="button" class="save-btn ${saved ? "saved" : ""}">${saved ? "★ Saved" : "☆ Save"}</button>
       </div>
