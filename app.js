@@ -30,8 +30,11 @@ function toggleSave(job) {
 
 function cleanText(text = "") {
   return text
-    .replace(/\s*[-|–]\s*(Adda247|Jagran Josh|Testbook|FreeJobAlert|Sarkari Result|Oliveboard|Career Power|NDTV|Times of India|Hindustan Times|Live Hindustan|Amar Ujala|India Today).*$/i, "")
-    .replace(/<[^>]*>/g, "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s*[-|–—:]?\s*\b(Adda247|Jagran Josh|Testbook|FreeJobAlert\.com|FreeJobAlert|Sarkari Result|Oliveboard|Career Power|Careers360|Education Times|Drishti IAS|Bhaskar English|theopenpress\.in|NDTV|Times of India|Hindustan Times|Live Hindustan|Amar Ujala|India Today|BankersAdda|FreshersNow|IndGovtJobs|SarkariExam)\b\s*$/gi, "")
+    .replace(/\s*[-|–—]\s*[A-Za-z0-9.\s]+(Times|News|IAS|Josh|Alert|Press|Result|Express|Today|Bhaskar|360|247)\s*$/gi, "")
+    .replace(/\s*Blogs Home\s*$/gi, "")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -42,7 +45,6 @@ function formatDate(d) {
   return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
-// Details Modal Banane ka function
 function ensureJobModal() {
   if (document.getElementById("jobDetailModal")) return;
   const modal = document.createElement("div");
@@ -90,8 +92,9 @@ function openJobDetails(job) {
 
   const summary = cleanText(job.summary);
   const titleClean = cleanText(job.title);
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
   document.getElementById("jmSummary").textContent =
-    (summary && summary.toLowerCase() !== titleClean.toLowerCase())
+    (summary && norm(summary) !== norm(titleClean) && !summary.toLowerCase().startsWith(titleClean.toLowerCase().slice(0, 35)))
       ? summary
       : "Click the button below to view the complete official notification, exam pattern, application fee, and apply link.";
 
@@ -132,6 +135,7 @@ function renderJobs() {
 
   const slice = list.slice(0, visibleCount);
   container.innerHTML = "";
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
   for (const job of slice) {
     const card = document.createElement("article");
@@ -139,7 +143,9 @@ function renderJobs() {
 
     const title = cleanText(job.title);
     const rawSummary = cleanText(job.summary);
-    const showSummary = rawSummary && rawSummary.toLowerCase() !== title.toLowerCase();
+    const showSummary = rawSummary &&
+      norm(rawSummary) !== norm(title) &&
+      !rawSummary.toLowerCase().startsWith(title.toLowerCase().slice(0, 35));
     const saved = isSaved(job.id);
 
     card.innerHTML = `
