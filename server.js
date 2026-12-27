@@ -19,6 +19,11 @@ function extractDeadline(text=""){
   return match ? match[1].trim() : null;
 }
 
+function extractPosts(text=""){
+  const match = text.match(/(\d{1,6}(?:,\d{3})*)\s*(?:posts?|vacanc(?:y|ies)|openings?)/i);
+  return match ? match[1] + " Posts" : null;
+}
+
 async function refreshJobs(){
   const feeds = readJson(FEEDS_FILE, []);
   const found = [];
@@ -29,13 +34,15 @@ async function refreshJobs(){
         const title = item.title || "Government recruitment update";
         const summary = item.contentSnippet || item.content || "";
         const link = item.link || feed.url;
-        const deadline = extractDeadline(title + " " + summary);
+        const combined = title + " " + summary;
         found.push({
           id: Buffer.from(link).toString("base64url").slice(0,24),
           title, department:feed.department, region:feed.region,
           category:feed.category || "Recruitment",
           date:item.isoDate || item.pubDate || null,
-          deadline, qualification:"Check official notification",
+          deadline: extractDeadline(combined),
+          posts: extractPosts(combined),
+          qualification:"Check official notification",
           location:feed.region, summary,
           link, source:feed.name, verifiedSource:feed.official === true
         });
