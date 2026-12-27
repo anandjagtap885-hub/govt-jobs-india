@@ -40,21 +40,69 @@ function cleanText(text = "") {
 
 function getOfficialUrl(job) {
   if (job.officialDirect && job.link) return job.link;
-  const text = ((job.title || "") + " " + (job.department || "")).toLowerCase();
+  const text = ((job.title || "") + " " + (job.department || "") + " " + (job.summary || "")).toLowerCase();
+
+  // Central Commissions & Civil Services
   if (/\bssc\b|staff selection/.test(text)) return "https://ssc.gov.in/";
-  if (/\bupsc\b|union public service/.test(text)) return "https://upsc.gov.in/";
-  if (/\brrb\b|\brailway\b|indian railways/.test(text)) return "https://indianrailways.gov.in/";
-  if (/\bmpsc\b/.test(text)) return "https://mpsc.gov.in/";
-  if (/\buppsc\b/.test(text)) return "https://uppsc.up.nic.in/";
-  if (/\bmppsc\b/.test(text)) return "https://mppsc.mp.gov.in/";
-  if (/\bbpsc\b/.test(text)) return "https://bpsc.bihar.gov.in/";
+  if (/\bupsc\b|union public service|\bias\b|\bips\b|\bnda\b|\bcds\b/.test(text)) return "https://upsc.gov.in/";
+  if (/\bnta\b|national testing/.test(text)) return "https://nta.ac.in/";
+
+  // Railways
+  if (/\brrb\b|\brailway\b|indian railways|\brrc\b|\balp\b|\bntpc\b|\bgroup d\b/.test(text)) return "https://indianrailways.gov.in/";
+
+  // Banking & Insurance
   if (/\bibps\b/.test(text)) return "https://www.ibps.in/";
-  if (/\bsbi\b/.test(text)) return "https://sbi.co.in/web/careers";
-  if (/\brbi\b/.test(text)) return "https://opportunities.rbi.org.in/";
+  if (/\bsbi\b|state bank/.test(text)) return "https://sbi.co.in/web/careers";
+  if (/\brbi\b|reserve bank/.test(text)) return "https://opportunities.rbi.org.in/";
+  if (/\bnabard\b/.test(text)) return "https://www.nabard.org/careers-notices1.aspx";
+  if (/\blic\b|lic hfl/.test(text)) return "https://licindia.in/careers";
+  if (/\buiic\b|united india/.test(text)) return "https://uiic.co.in/en/careers";
+  if (/\bniacl\b|new india assurance/.test(text)) return "https://www.newindia.co.in/portal/readMore/Careers";
+
+  // Defence & Police
   if (/\bindian army\b|\bagniveer\b/.test(text)) return "https://joinindianarmy.nic.in/";
   if (/\bindian navy\b/.test(text)) return "https://www.joinindiannavy.gov.in/";
-  if (/\bair force\b|\bafcat\b/.test(text)) return "https://afcat.cdac.in/";
+  if (/\bair force\b|\bafcat\b|\biat\b/.test(text)) return "https://afcat.cdac.in/";
+  if (/\bcoast guard\b|\bicg\b/.test(text)) return "https://joinindiancoastguard.cdac.in/";
+  if (/\bdrdo\b/.test(text)) return "https://www.drdo.gov.in/drdo/careers";
+  if (/\bisro\b/.test(text)) return "https://www.isro.gov.in/Careers.html";
+  if (/\bcrpf\b/.test(text)) return "https://rect.crpf.gov.in/";
+  if (/\bbsf\b/.test(text)) return "https://rectt.bsf.gov.in/";
+  if (/\bcisf\b/.test(text)) return "https://cisfrectt.cisf.gov.in/";
+
+  // Post Office & Central PSUs
   if (/\bpost office\b|\bgds\b|\bindia post\b/.test(text)) return "https://indiapostgdsonline.gov.in/";
+  if (/\bfci\b|food corporation/.test(text)) return "https://fci.gov.in/";
+  if (/\bbhel\b/.test(text)) return "https://careers.bhel.in/";
+  if (/\bongc\b/.test(text)) return "https://ongcindia.com/web/eng/career";
+  if (/\bntpc\b/.test(text) && !/\brailway\b|\brrb\b/.test(text)) return "https://careers.ntpc.co.in/";
+  if (/\baai\b|airports authority/.test(text)) return "https://www.aai.aero/en/careers/recruitment";
+
+  // Teaching & Medical
+  if (/\bctet\b/.test(text)) return "https://ctet.nic.in/";
+  if (/\bkvs\b|kendriya vidyalaya/.test(text)) return "https://kvsangathan.nic.in/";
+  if (/\bnvs\b|navodaya/.test(text)) return "https://navodaya.gov.in/";
+  if (/\baiims\b/.test(text)) return "https://www.aiimsexams.ac.in/";
+
+  // State PSCs & State Boards
+  if (/\bmpsc\b|maharashtra/.test(text)) return "https://mpsc.gov.in/";
+  if (/\buppsc\b/.test(text)) return "https://uppsc.up.nic.in/";
+  if (/\bupsssc\b/.test(text)) return "https://upsssc.gov.in/";
+  if (/\bmppsc\b/.test(text)) return "https://mppsc.mp.gov.in/";
+  if (/\bbpsc\b/.test(text)) return "https://bpsc.bihar.gov.in/";
+  if (/\brpsc\b/.test(text)) return "https://rpsc.rajasthan.gov.in/";
+  if (/\bhpsc\b/.test(text)) return "https://hpsc.gov.in/";
+  if (/\bhssc\b/.test(text)) return "https://hssc.gov.in/";
+  if (/\bgpsc\b/.test(text)) return "https://gpsc.gujarat.gov.in/";
+  if (/\bkpsc\b|karnataka/.test(text)) return "https://kpsc.kar.nic.in/";
+  if (/\btnpsc\b/.test(text)) return "https://www.tnpsc.gov.in/";
+  if (/\bappsc\b|andhra/.test(text)) return "https://psc.ap.gov.in/";
+  if (/\btspsc\b|tgpsc\b|telangana/.test(text)) return "https://www.tgpsc.gov.in/";
+  if (/\bwbpsc\b|west bengal/.test(text)) return "https://psc.wb.gov.in/";
+  if (/\bopsc\b|odisha/.test(text)) return "https://www.opsc.gov.in/";
+  if (/\bdsssb\b/.test(text)) return "https://dsssb.delhi.gov.in/";
+
+  // Fallback: agar upar se kuch match na ho to job ka original link khulega
   return null;
 }
 
