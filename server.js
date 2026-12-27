@@ -14,6 +14,9 @@ function readJson(file, fallback){try{return JSON.parse(fs.readFileSync(file,"ut
 let cache = readJson(CACHE_FILE, []);
 let lastUpdated = null;
 
+// Sirf last 90 din ki jobs rakhne ke liye
+const MAX_AGE_DAYS = 90;
+
 function extractDeadline(text=""){
   const match = text.match(/(?:last\s*date|apply\s*by|deadline|closes?\s*on)[:\-\s]*([0-3]?\d\s+[A-Za-z]{3,9}(?:\s+\d{4})?|[0-3]?\d[\/\-][0-1]?\d[\/\-]\d{2,4})/i);
   return match ? match[1].trim() : null;
@@ -24,6 +27,14 @@ function extractPosts(text=""){
   return match ? match[1] + " Posts" : null;
 }
 
+function isRecent(dateStr){
+  if(!dateStr) return false;
+  const d = new Date(dateStr).getTime();
+  if(isNaN(d)) return false;
+  const cutoff = Date.now() - MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+  return d >= cutoff;
+}
+
 async function refreshJobs(){
   const feeds = readJson(FEEDS_FILE, []);
   const found = [];
@@ -31,6 +42,9 @@ async function refreshJobs(){
     try{
       const parsed = await parser.parseURL(feed.url);
       for(const item of (parsed.items||[])){
+        const date = item.isoDate || item.pubDate || null;
+        if(!isRecent(date)) continue; // Purani news skip karein
+
         const title = item.title || "Government recruitment update";
         const summary = item.contentSnippet || item.content || "";
         const link = item.link || feed.url;
@@ -39,7 +53,7 @@ async function refreshJobs(){
           id: Buffer.from(link).toString("base64url").slice(0,24),
           title, department:feed.department, region:feed.region,
           category:feed.category || "Recruitment",
-          date:item.isoDate || item.pubDate || null,
+          date,
           deadline: extractDeadline(combined),
           posts: extractPosts(combined),
           qualification:"Check official notification",
@@ -55,6 +69,7 @@ async function refreshJobs(){
   lastUpdated = new Date().toISOString();
   return cache;
 }
+
 app.get("/api/jobs",(req,res)=>{
   const q=(req.query.q||"").toLowerCase();
   const region=req.query.region||"All";
@@ -66,11 +81,14 @@ app.get("/api/jobs",(req,res)=>{
   );
   res.json({jobs,lastUpdated,count:jobs.length,feedCount:readJson(FEEDS_FILE,[]).length});
 });
+
 app.get("/api/status",(req,res)=>res.json({lastUpdated,configuredFeeds:readJson(FEEDS_FILE,[]).length,jobs:cache.length}));
+
 app.post("/api/refresh",async(req,res)=>{
   if(!process.env.ADMIN_KEY || req.get("x-admin-key")!==process.env.ADMIN_KEY) return res.status(401).json({error:"Unauthorized"});
   const jobs=await refreshJobs();res.json({ok:true,count:jobs.length,lastUpdated});
 });
+
 app.get("*",(req,res)=>res.sendFile(path.join(__dirname,"index.html")));
 refreshJobs().catch(console.error);
 setInterval(()=>refreshJobs().catch(console.error), Number(process.env.REFRESH_MINUTES||60)*60*1000);
