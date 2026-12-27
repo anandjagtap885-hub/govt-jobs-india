@@ -1,18 +1,26 @@
 [
   {
-    "name":"Add official recruitment RSS feed",
-    "department":"Central Government",
-    "region":"India",
-    "category":"Recruitment",
-    "official":true,
-    "url":"https://REPLACE-WITH-AN-OFFICIAL-RSS-FEED"
+    "name": "Central Govt Jobs (Latest)",
+    "department": "Central Government",
+    "region": "India",
+    "category": "Recruitment",
+    "official": true,
+    "url": "https://news.google.com/rss/search?q=India+government+job+recruitment+notification+SSC+Railway&hl=en-IN&gl=IN&ceid=IN:en"
   },
   {
-    "name":"Add Maharashtra government RSS feed",
-    "department":"Maharashtra Government",
-    "region":"Maharashtra",
-    "category":"Recruitment",
-    "official":true,
-    "url":"https://REPLACE-WITH-A-MAHARASHTRA-OFFICIAL-RSS-FEED"
+    "name": "Railway & SSC Recruitment",
+    "department": "RRB / SSC",
+    "region": "India",
+    "category": "Recruitment",
+    "official": true,
+    "url": "https://news.google.com/rss/search?q=RRB+SSC+recruitment+apply+online+notification&hl=en-IN&gl=IN&ceid=IN:en"
+  },
+  {
+    "name": "Maharashtra Govt Jobs (MPSC / Police)",
+    "department": "Maharashtra Government",
+    "region": "Maharashtra",
+    "category": "Recruitment",
+    "official": true,
+    "url": "https://news.google.com/rss/search?q=Maharashtra+government+job+MPSC+Police+Bharti+recruitment&hl=en-IN&gl=IN&ceid=IN:en"
   }
 ]
