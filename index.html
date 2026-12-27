@@ -8,18 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-  <style>
-    body, button, input, select { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important; }
-    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
-    .tab-btn{padding:8px 14px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:.9rem;font-weight:600;cursor:pointer;}
-    .tab-btn.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8;}
-    .save-btn{padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:.88rem;font-weight:600;cursor:pointer;}
-    .save-btn.saved{background:#fef3c7;border-color:#f59e0b;color:#92400e;}
-    .load-more-wrap{text-align:center;margin:20px 0;}
-    #loadMoreBtn{padding:10px 22px;border-radius:999px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;font-size:.95rem;font-weight:600;cursor:pointer;}
-    #loadMoreBtn:hover{opacity:.92;}
-  </style>
+  <link rel="stylesheet" href="/style.css?v=2">
 </head>
 <body>
   <header>
@@ -57,7 +46,6 @@
       </div>
     </section>
 
-    <!-- Tip Banner (No broken links) -->
     <section class="alert-banner">
       <div class="alert-text">
         <strong>Tip: Save Jobs & Check Daily!</strong>
@@ -108,7 +96,6 @@
       <button id="loadMoreBtn">Load More Jobs</button>
     </div>
 
-    <!-- Qualification & Top Boards Grid -->
     <section class="browse-grid">
       <div class="browse-card">
         <h3>Browse by Qualification</h3>
@@ -156,7 +143,6 @@
     </div>
   </footer>
 
-  <!-- Info Popup Modal -->
   <div id="infoModal" class="info-modal" onclick="if(event.target===this)closeInfoModal()">
     <div class="info-modal-box">
       <button type="button" class="info-close" onclick="closeInfoModal()">×</button>
@@ -165,10 +151,9 @@
     </div>
   </div>
 
-  <!-- Back to Top Button -->
   <button id="backToTop" title="Back to top" aria-label="Back to top">↑</button>
 
-  <script src="/app.js"></script>
+  <script src="/app.js?v=2"></script>
   <script>
     const INFO_CONTENT = {
       about: {
