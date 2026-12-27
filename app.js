@@ -1,144 +1,229 @@
-const $=s=>document.querySelector(s);
-const jobsEl=$("#jobs");
-const loadMoreWrap=$("#loadMoreWrap");
-const loadMoreBtn=$("#loadMoreBtn");
-const PAGE_SIZE=20;
+let allJobs = [];
+let currentCategory = "All";
+let visibleCount = 15;
+const SAVED_KEY = "gji_saved_jobs";
 
-let activeCategory="All";
-let currentJobs=[];
-let visibleCount=PAGE_SIZE;
+function getSaved() {
+  try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch { return []; }
+}
+function saveJobsList(list) {
+  localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+  updateSavedCount();
+}
+function updateSavedCount() {
+  const el = document.getElementById("savedCount");
+  if (el) el.textContent = getSaved().length;
+}
+function isSaved(id) {
+  return getSaved().some(j => j.id === id);
+}
+function toggleSave(job) {
+  let list = getSaved();
+  if (list.some(j => j.id === job.id)) {
+    list = list.filter(j => j.id !== job.id);
+  } else {
+    list.unshift(job);
+  }
+  saveJobsList(list);
+  renderJobs();
+}
 
-function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-
-// Doosri websites ke naam (Adda247, Jagran Josh, Careers360, etc.) hatane ke liye
-function cleanText(text=""){
-  return String(text)
-    .replace(/\s*[-–|]\s*(Adda247|Jagran Josh|Careers360|Times of India|The Times of India|The Indian Express|Indian Express|NDTV|India Today|Hindustan Times|LiveMint|Livemint|FreeJobAlert|Sarkari Result|SarkariResult|KollegeApply News|KollegeApply|IMTS Institute|The Better India|Shiksha|Collegedunia|ABP News|Zee News|News18|Business Standard|Financial Express|Economic Times|The Hindu|Testbook|Physics Wallah|BYJU'S|Unacademy|Oliveboard|Bankersadda|SSCAdda|Prabhat Khabar|Dainik Bhaskar|Amar Ujala|Navbharat Times|Loksatta|Maharashtra Times|Sakal|ABP Majha|TV9|OneIndia|Goodreturns|CNBC|Deccan Herald|Telangana Today|India TV|Republic World|Firstpost|DNA India).*$/i, "")
-    .replace(/\s*[-–|]\s*[A-Za-z0-9\s.&]+$/, (match) => {
-      // Agar aakhir mein sirf chhota site naam ho (3 words ya kam) to hata de
-      const words = match.replace(/^[\s\-–|]+/, "").trim().split(/\s+/);
-      return words.length <= 3 ? "" : match;
-    })
+function cleanText(text = "") {
+  return text
+    .replace(/\s*[-|–]\s*(Adda247|Jagran Josh|Testbook|FreeJobAlert|Sarkari Result|Oliveboard|Career Power|NDTV|Times of India|Hindustan Times|Live Hindustan|Amar Ujala|India Today).*$/i, "")
+    .replace(/<[^>]*>/g, "")
     .trim();
 }
 
-function fmt(d){if(!d)return "Date not provided";const x=new Date(d);return isNaN(x)?"Date not provided":x.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});}
-function isNew(d){if(!d)return false;const diff=(Date.now()-new Date(d).getTime())/(1000*60*60);return diff>=0 && diff<=48;}
-
-function getSaved(){try{return JSON.parse(localStorage.getItem("savedJobs")||"[]");}catch{return [];}}
-function setSaved(list){localStorage.setItem("savedJobs",JSON.stringify(list));$("#savedCount").textContent=list.length;}
-function isSaved(id){return getSaved().some(j=>j.id===id);}
-
-function toggleSave(job){
-  let list=getSaved();
-  if(list.some(j=>j.id===job.id)){
-    list=list.filter(j=>j.id!==job.id);
-  }else{
-    list.unshift(job);
-  }
-  setSaved(list);
-  if(activeCategory==="Saved"){currentJobs=list;render();}
-  else{render();}
+function formatDate(d) {
+  if (!d) return "Recent";
+  const dt = new Date(d);
+  if (isNaN(dt)) return "Recent";
+  return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
-function render(){
-  if(!currentJobs.length){
-    jobsEl.innerHTML=activeCategory==="Saved"
-      ?'<div class="empty">No saved jobs yet. Tap "☆ Save" on any job to bookmark it here.</div>'
-      :'<div class="empty">No matching updates found. Try another search or check back after sources are configured.</div>';
-    loadMoreWrap.style.display="none";
+// Details Modal Banane ka function
+function ensureJobModal() {
+  if (document.getElementById("jobDetailModal")) return;
+  const modal = document.createElement("div");
+  modal.id = "jobDetailModal";
+  modal.className = "job-modal";
+  modal.innerHTML = `
+    <div class="job-modal-box">
+      <button type="button" class="job-modal-close" id="closeJobModal">×</button>
+      <div class="job-modal-badge" id="jmCategory">Recruitment</div>
+      <h2 id="jmTitle">Job Title</h2>
+      <table class="job-detail-table">
+        <tr><th>Department / Board</th><td id="jmDept">—</td></tr>
+        <tr><th>Region / State</th><td id="jmRegion">—</td></tr>
+        <tr><th>Qualification</th><td id="jmQual">—</td></tr>
+        <tr><th>Age Limit</th><td id="jmAge">—</td></tr>
+        <tr><th>Salary / Pay Scale</th><td id="jmSalary">—</td></tr>
+        <tr><th>Total Posts</th><td id="jmPosts">—</td></tr>
+        <tr><th>Last Date</th><td id="jmDeadline" class="deadline-text">—</td></tr>
+        <tr><th>Published On</th><td id="jmDate">—</td></tr>
+      </table>
+      <p class="job-modal-summary" id="jmSummary"></p>
+      <div class="job-modal-actions">
+        <a id="jmApplyLink" href="#" target="_blank" rel="noopener noreferrer" class="apply-btn">Open Official Notification ↗</a>
+        <button type="button" id="jmSaveBtn" class="save-btn">☆ Save Job</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  modal.addEventListener("click", e => { if (e.target === modal) modal.style.display = "none"; });
+  document.getElementById("closeJobModal").addEventListener("click", () => modal.style.display = "none");
+}
+
+function openJobDetails(job) {
+  ensureJobModal();
+  document.getElementById("jmCategory").textContent = job.category || "Recruitment";
+  document.getElementById("jmTitle").textContent = cleanText(job.title);
+  document.getElementById("jmDept").textContent = job.department || "Government Department";
+  document.getElementById("jmRegion").textContent = job.region || "All India";
+  document.getElementById("jmQual").textContent = job.qualification || "Check official notification";
+  document.getElementById("jmAge").textContent = job.ageLimit || "Check official notification";
+  document.getElementById("jmSalary").textContent = job.salary || "Check official notification";
+  document.getElementById("jmPosts").textContent = job.posts || "Check official notification";
+  document.getElementById("jmDeadline").textContent = job.deadline || "Check official notification";
+  document.getElementById("jmDate").textContent = formatDate(job.date);
+
+  const summary = cleanText(job.summary);
+  const titleClean = cleanText(job.title);
+  document.getElementById("jmSummary").textContent =
+    (summary && summary.toLowerCase() !== titleClean.toLowerCase())
+      ? summary
+      : "Click the button below to view the complete official notification, exam pattern, application fee, and apply link.";
+
+  document.getElementById("jmApplyLink").href = job.link || "#";
+
+  const saveBtn = document.getElementById("jmSaveBtn");
+  const updateModalSave = () => {
+    const saved = isSaved(job.id);
+    saveBtn.textContent = saved ? "★ Saved" : "☆ Save Job";
+    saveBtn.className = saved ? "save-btn saved" : "save-btn";
+  };
+  updateModalSave();
+  saveBtn.onclick = () => {
+    toggleSave(job);
+    updateModalSave();
+  };
+
+  document.getElementById("jobDetailModal").style.display = "flex";
+}
+
+function renderJobs() {
+  const container = document.getElementById("jobs");
+  const loadMoreWrap = document.getElementById("loadMoreWrap");
+  if (!container) return;
+
+  let list = currentCategory === "Saved" ? getSaved() : allJobs;
+  document.getElementById("jobCount").textContent = list.length;
+
+  if (!list.length) {
+    container.innerHTML = `<div class="empty">${
+      currentCategory === "Saved"
+        ? "No saved jobs yet. Tap ☆ Save on any job to bookmark it."
+        : "No matching jobs found. Try another keyword or filter."
+    }</div>`;
+    if (loadMoreWrap) loadMoreWrap.style.display = "none";
     return;
   }
-  const slice=currentJobs.slice(0,visibleCount);
-  jobsEl.innerHTML=slice.map(j=>{
-    const cleanTitle = cleanText(j.title);
-    let cleanSummary = cleanText(j.summary);
-    // Agar summary bilkul title jaisi hi repeat ho rahi ho to use khali kar dein
-    if(cleanSummary.toLowerCase().startsWith(cleanTitle.toLowerCase().slice(0, 35))){
-      cleanSummary = "";
+
+  const slice = list.slice(0, visibleCount);
+  container.innerHTML = "";
+
+  for (const job of slice) {
+    const card = document.createElement("article");
+    card.className = "job";
+
+    const title = cleanText(job.title);
+    const rawSummary = cleanText(job.summary);
+    const showSummary = rawSummary && rawSummary.toLowerCase() !== title.toLowerCase();
+    const saved = isSaved(job.id);
+
+    card.innerHTML = `
+      <h3>${title}</h3>
+      <div class="meta">
+        <span>${job.region || "India"}</span>
+        <span>${job.department || "Govt"}</span>
+        ${job.posts ? `<span><b>${job.posts}</b></span>` : ""}
+        ${job.qualification && job.qualification !== "Check official notification" ? `<span>🎓 ${job.qualification}</span>` : ""}
+        <span>${formatDate(job.date)}</span>
+        ${job.deadline ? `<span style="color:#dc2626;font-weight:700;">Last Date: ${job.deadline}</span>` : ""}
+      </div>
+      ${showSummary ? `<p class="summary">${rawSummary.slice(0, 180)}${rawSummary.length > 180 ? "…" : ""}</p>` : ""}
+      <div class="job-actions">
+        <button type="button" class="details-btn">View Details</button>
+        <a href="${job.link}" target="_blank" rel="noopener noreferrer" class="apply-link">Apply / Official ↗</a>
+        <button type="button" class="save-btn ${saved ? "saved" : ""}">${saved ? "★ Saved" : "☆ Save"}</button>
+      </div>
+    `;
+
+    card.querySelector(".details-btn").addEventListener("click", () => openJobDetails(job));
+    card.querySelector(".save-btn").addEventListener("click", () => toggleSave(job));
+    container.appendChild(card);
+  }
+
+  if (loadMoreWrap) {
+    loadMoreWrap.style.display = list.length > visibleCount ? "block" : "none";
+  }
+}
+
+async function fetchJobs() {
+  const q = document.getElementById("q")?.value.trim() || "";
+  const region = document.getElementById("region")?.value || "All";
+  const category = currentCategory === "Saved" ? "All" : currentCategory;
+
+  const url = `/api/jobs?q=${encodeURIComponent(q)}&region=${encodeURIComponent(region)}&category=${encodeURIComponent(category)}`;
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    allJobs = data.jobs || [];
+    visibleCount = 15;
+    document.getElementById("feedCount").textContent = data.feedCount ?? "—";
+    const updatedEl = document.getElementById("updated");
+    if (updatedEl) {
+      updatedEl.textContent = data.lastUpdated
+        ? `Updated: ${new Date(data.lastUpdated).toLocaleString("en-IN")}`
+        : "Live feed updates active";
     }
+    renderJobs();
+  } catch (err) {
+    document.getElementById("jobs").innerHTML = `<div class="empty">Unable to load jobs right now. Please refresh.</div>`;
+  }
+}
 
-    const waText=encodeURIComponent(`${cleanTitle}\nLast Date: ${j.deadline||"Check notification"}\nDetails: ${j.link}`);
-    const newBadge=isNew(j.date)?`<span class="pill" style="background:#16a34a;color:#fff;font-weight:bold;">NEW</span>`:"";
-    const postsTag=j.posts?`<span class="pill" style="background:#e0f2fe;color:#0369a1;font-weight:600;">${esc(j.posts)}</span>`:"";
-    const saved=isSaved(j.id);
+document.addEventListener("DOMContentLoaded", () => {
+  updateSavedCount();
+  fetchJobs();
 
-    return `<article class="job" style="border-left:4px solid #1d4ed8;">
-      <div>
-        <h3 style="font-size:1.12rem;font-weight:800;color:#0f172a;line-height:1.4;margin:0 0 8px 0;">
-          ${newBadge} ${esc(cleanTitle)}
-        </h3>
-        <div class="meta" style="font-size:0.86rem;font-weight:400;color:#475569;margin-bottom:8px;">
-          <span class="pill" style="font-weight:600;">${esc(j.region)}</span>
-          ${postsTag}
-          <span>${esc(j.department||"Government Department")}</span>
-          <span>Published: ${fmt(j.date)}</span>
-          <span><strong style="color:#b91c1c;">Last Date:</strong> ${j.deadline?esc(j.deadline):"Check notification"}</span>
-        </div>
-        ${cleanSummary ? `<p class="summary" style="font-size:0.9rem;font-weight:400;color:#64748b;line-height:1.5;margin:0 0 12px 0;">${esc(cleanSummary).slice(0,220)}</p>` : ""}
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <a class="apply" href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">Read & Apply ↗</a>
-        <a class="apply" style="background:#25D366;color:#fff;border-color:#25D366;" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer">Share 📲</a>
-        <button class="save-btn ${saved?"saved":""}" data-id="${esc(j.id)}">${saved?"★ Saved":"☆ Save"}</button>
-      </div>
-    </article>`;
-  }).join("");
+  document.getElementById("searchBtn")?.addEventListener("click", fetchJobs);
+  document.getElementById("q")?.addEventListener("keydown", e => { if (e.key === "Enter") fetchJobs(); });
+  document.getElementById("region")?.addEventListener("change", fetchJobs);
+  document.getElementById("loadMoreBtn")?.addEventListener("click", () => {
+    visibleCount += 15;
+    renderJobs();
+  });
 
-  jobsEl.querySelectorAll(".save-btn").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      const job=currentJobs.find(x=>x.id===btn.dataset.id);
-      if(job)toggleSave(job);
+  document.querySelectorAll("[data-q]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("q").value = btn.getAttribute("data-q");
+      currentCategory = "All";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === "All"));
+      fetchJobs();
+      document.getElementById("jobs").scrollIntoView({ behavior: "smooth" });
     });
   });
 
-  if(currentJobs.length>visibleCount){
-    loadMoreWrap.style.display="block";
-    loadMoreBtn.textContent=`Load More Jobs (${currentJobs.length-visibleCount} left)`;
-  }else{
-    loadMoreWrap.style.display="none";
-  }
-}
-
-async function load(){
-  visibleCount=PAGE_SIZE;
-  if(activeCategory==="Saved"){
-    currentJobs=getSaved();
-    $("#jobCount").textContent=currentJobs.length;
-    render();
-    return;
-  }
-  jobsEl.innerHTML='<div class="empty">Loading jobs…</div>';
-  loadMoreWrap.style.display="none";
-  const p=new URLSearchParams({q:$("#q").value,region:$("#region").value,category:activeCategory});
-  try{
-    const r=await fetch("/api/jobs?"+p);
-    const data=await r.json();
-    currentJobs=data.jobs||[];
-    $("#jobCount").textContent=data.count;
-    $("#feedCount").textContent=data.feedCount;
-    $("#updated").textContent=data.lastUpdated?"Last feed check: "+new Date(data.lastUpdated).toLocaleString("en-IN"):"No successful feed check yet";
-    render();
-  }catch(e){
-    jobsEl.innerHTML='<div class="empty">Could not load updates. Check the server and configured feeds.</div>';
-  }
-}
-
-document.querySelectorAll("#categoryTabs .tab-btn").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll("#categoryTabs .tab-btn").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    activeCategory=btn.dataset.cat;
-    load();
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentCategory = btn.dataset.cat;
+      visibleCount = 15;
+      if (currentCategory === "Saved") renderJobs();
+      else fetchJobs();
+    });
   });
 });
-
-loadMoreBtn.addEventListener("click",()=>{visibleCount+=PAGE_SIZE;render();});
-$("#searchBtn").addEventListener("click",()=>{load();$("#jobs").scrollIntoView({behavior:"smooth"});});
-$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){load();$("#jobs").scrollIntoView({behavior:"smooth"});}});
-$("#region").addEventListener("change",load);
-document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{$("#q").value=b.dataset.q;load();$("#jobs").scrollIntoView({behavior:"smooth"});}));
-
-setSaved(getSaved());
-load();
-setInterval(()=>{if(activeCategory!=="Saved")load();},5*60*1000);
