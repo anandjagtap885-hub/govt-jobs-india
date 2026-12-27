@@ -1,0 +1,36 @@
+[
+  {
+    "id": "feat-ssc-portal",
+    "title": "SSC Recruitment 2026–27 (CGL, CHSL, MTS, GD Constable) — Official Apply Portal",
+    "department": "Staff Selection Commission (SSC)",
+    "region": "Central",
+    "category": "Recruitment",
+    "qualification": "10th Pass, 12th Pass, Graduate",
+    "ageLimit": "18–30 Years (post-wise)",
+    "salary": "₹18,000 – ₹1,42,400 (Level 1–7)",
+    "posts": "Check Notification",
+    "deadline": "Check Official Calendar",
+    "date": "2026-12-27T00:00:00.000Z",
+    "summary": "Apply directly on the official SSC portal for CGL, CHSL, MTS, GD Constable, Stenographer, and JE examinations.",
+    "link": "https://ssc.gov.in/",
+    "officialDirect": true,
+    "featured": true
+  },
+  {
+    "id": "feat-mpsc-portal",
+    "title": "MPSC Maharashtra Recruitment 2026–27 — Official Online Application",
+    "department": "Maharashtra Public Service Commission (MPSC)",
+    "region": "Maharashtra",
+    "category": "Recruitment",
+    "qualification": "Graduate, Post Graduate, Engineering",
+    "ageLimit": "18–38 Years (category relaxation applies)",
+    "salary": "As per 7th Pay Commission",
+    "posts": "Check Notification",
+    "deadline": "Check Official Portal",
+    "date": "2026-12-26T00:00:00.000Z",
+    "summary": "Direct access to MPSC Group A, B, C, Rajyaseva, and Maharashtra Engineering Services official online forms.",
+    "link": "https://mpsc.gov.in/",
+    "officialDirect": true,
+    "featured": true
+  }
+]
