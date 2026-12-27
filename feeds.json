@@ -16,3 +16,51 @@
     "url": "https://news.google.com/rss/search?q=RRB+SSC+recruitment+apply+online+notification&hl=en-IN&gl=IN&ceid=IN:en"
   },
   {
+    "name": "State Govt Jobs (All States)",
+    "department": "State Governments",
+    "region": "State",
+    "category": "Recruitment",
+    "official": true,
+    "url": "https://news.google.com/rss/search?q=state+government+job+recruitment+notification+India+PSC+police+bharti&hl=en-IN&gl=IN&ceid=IN:en"
+  },
+  {
+    "name": "Maharashtra Govt Jobs",
+    "department": "Maharashtra Government",
+    "region": "Maharashtra",
+    "category": "Recruitment",
+    "official": true,
+    "url": "https://news.google.com/rss/search?q=Maharashtra+government+job+MPSC+Police+Bharti+recruitment&hl=en-IN&gl=IN&ceid=IN:en"
+  },
+  {
+    "name": "UP / Bihar / MP / Rajasthan Jobs",
+    "department": "State PSC / Police",
+    "region": "North India",
+    "category": "Recruitment",
+    "official": true,
+    "url": "https://news.google.com/rss/search?q=(UPPSC+OR+BPSC+OR+MPPSC+OR+RPSC)+recruitment+notification+apply+online&hl=en-IN&gl=IN&ceid=IN:en"
+  },
+  {
+    "name": "Gujarat / South India Govt Jobs",
+    "department": "State Governments",
+    "region": "Other States",
+    "category": "Recruitment",
+    "official": true,
+    "url": "https://news.google.com/rss/search?q=(GPSC+OR+KPSC+OR+TNPSC+OR+APPSC+OR+TSPSC)+recruitment+notification&hl=en-IN&gl=IN&ceid=IN:en"
+  },
+  {
+    "name": "Govt Exam Admit Cards",
+    "department": "Exam Updates",
+    "region": "Central",
+    "category": "Admit Card",
+    "official": true,
+    "url": "https://news.google.com/rss/search?q=SSC+RRB+UPSC+IBPS+MPSC+admit+card+hall+ticket+released&hl=en-IN&gl=IN&ceid=IN:en"
+  },
+  {
+    "name": "Govt Exam Results & Answer Keys",
+    "department": "Exam Results",
+    "region": "Central",
+    "category": "Result",
+    "official": true,
+    "url": "https://news.google.com/rss/search?q=SSC+RRB+UPSC+IBPS+MPSC+result+answer+key+declared&hl=en-IN&gl=IN&ceid=IN:en"
+  }
+]
