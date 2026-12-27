@@ -178,10 +178,12 @@ function renderJobs() {
 
 async function fetchJobs() {
   const q = document.getElementById("q")?.value.trim() || "";
+  const qual = document.getElementById("qualification")?.value || "All";
+  const finalQuery = qual !== "All" ? (q ? q + " " + qual : qual) : q;
   const region = document.getElementById("region")?.value || "All";
   const category = currentCategory === "Saved" ? "All" : currentCategory;
 
-  const url = `/api/jobs?q=${encodeURIComponent(q)}&region=${encodeURIComponent(region)}&category=${encodeURIComponent(category)}`;
+  const url = `/api/jobs?q=${encodeURIComponent(finalQuery)}&region=${encodeURIComponent(region)}&category=${encodeURIComponent(category)}`;
   try {
     const res = await fetch(url);
     const data = await res.json();
@@ -207,6 +209,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("searchBtn")?.addEventListener("click", fetchJobs);
   document.getElementById("q")?.addEventListener("keydown", e => { if (e.key === "Enter") fetchJobs(); });
   document.getElementById("region")?.addEventListener("change", fetchJobs);
+  document.getElementById("qualification")?.addEventListener("change", fetchJobs);
   document.getElementById("loadMoreBtn")?.addEventListener("click", () => {
     visibleCount += 15;
     renderJobs();
