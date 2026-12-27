@@ -9,6 +9,19 @@ let currentJobs=[];
 let visibleCount=PAGE_SIZE;
 
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+// Doosri websites ke naam (Adda247, Jagran Josh, Careers360, etc.) hatane ke liye
+function cleanText(text=""){
+  return String(text)
+    .replace(/\s*[-–|]\s*(Adda247|Jagran Josh|Careers360|Times of India|The Times of India|The Indian Express|Indian Express|NDTV|India Today|Hindustan Times|LiveMint|Livemint|FreeJobAlert|Sarkari Result|SarkariResult|KollegeApply News|KollegeApply|IMTS Institute|The Better India|Shiksha|Collegedunia|ABP News|Zee News|News18|Business Standard|Financial Express|Economic Times|The Hindu|Testbook|Physics Wallah|BYJU'S|Unacademy|Oliveboard|Bankersadda|SSCAdda|Prabhat Khabar|Dainik Bhaskar|Amar Ujala|Navbharat Times|Loksatta|Maharashtra Times|Sakal|ABP Majha|TV9|OneIndia|Goodreturns|CNBC|Deccan Herald|Telangana Today|India TV|Republic World|Firstpost|DNA India).*$/i, "")
+    .replace(/\s*[-–|]\s*[A-Za-z0-9\s.&]+$/, (match) => {
+      // Agar aakhir mein sirf chhota site naam ho (3 words ya kam) to hata de
+      const words = match.replace(/^[\s\-–|]+/, "").trim().split(/\s+/);
+      return words.length <= 3 ? "" : match;
+    })
+    .trim();
+}
+
 function fmt(d){if(!d)return "Date not provided";const x=new Date(d);return isNaN(x)?"Date not provided":x.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});}
 function isNew(d){if(!d)return false;const diff=(Date.now()-new Date(d).getTime())/(1000*60*60);return diff>=0 && diff<=48;}
 
@@ -38,22 +51,31 @@ function render(){
   }
   const slice=currentJobs.slice(0,visibleCount);
   jobsEl.innerHTML=slice.map(j=>{
-    const waText=encodeURIComponent(`${j.title}\nLast Date: ${j.deadline||"Check notification"}\nDetails: ${j.link}`);
+    const cleanTitle = cleanText(j.title);
+    let cleanSummary = cleanText(j.summary);
+    // Agar summary bilkul title jaisi hi repeat ho rahi ho to use khali kar dein
+    if(cleanSummary.toLowerCase().startsWith(cleanTitle.toLowerCase().slice(0, 35))){
+      cleanSummary = "";
+    }
+
+    const waText=encodeURIComponent(`${cleanTitle}\nLast Date: ${j.deadline||"Check notification"}\nDetails: ${j.link}`);
     const newBadge=isNew(j.date)?`<span class="pill" style="background:#16a34a;color:#fff;font-weight:bold;">NEW</span>`:"";
-    const postsTag=j.posts?`<span class="pill" style="background:#e0f2fe;color:#0369a1;">${esc(j.posts)}</span>`:"";
+    const postsTag=j.posts?`<span class="pill" style="background:#e0f2fe;color:#0369a1;font-weight:600;">${esc(j.posts)}</span>`:"";
     const saved=isSaved(j.id);
-    return `<article class="job">
+
+    return `<article class="job" style="border-left:4px solid #1d4ed8;">
       <div>
-        <h3>${newBadge} ${esc(j.title)}</h3>
-        <div class="meta">
-          <span class="pill">${esc(j.region)}</span>
+        <h3 style="font-size:1.12rem;font-weight:800;color:#0f172a;line-height:1.4;margin:0 0 8px 0;">
+          ${newBadge} ${esc(cleanTitle)}
+        </h3>
+        <div class="meta" style="font-size:0.86rem;font-weight:400;color:#475569;margin-bottom:8px;">
+          <span class="pill" style="font-weight:600;">${esc(j.region)}</span>
           ${postsTag}
-          <span>${esc(j.department||"Department not specified")}</span>
+          <span>${esc(j.department||"Government Department")}</span>
           <span>Published: ${fmt(j.date)}</span>
-          <span><strong>Last Date:</strong> ${j.deadline?esc(j.deadline):"Check notification"}</span>
-          <span>Source: ${esc(j.source||"Feed")}</span>
+          <span><strong style="color:#b91c1c;">Last Date:</strong> ${j.deadline?esc(j.deadline):"Check notification"}</span>
         </div>
-        <p class="summary">${esc(j.summary).slice(0,260)}</p>
+        ${cleanSummary ? `<p class="summary" style="font-size:0.9rem;font-weight:400;color:#64748b;line-height:1.5;margin:0 0 12px 0;">${esc(cleanSummary).slice(0,220)}</p>` : ""}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <a class="apply" href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">Read & Apply ↗</a>
@@ -112,10 +134,10 @@ document.querySelectorAll("#categoryTabs .tab-btn").forEach(btn=>{
 });
 
 loadMoreBtn.addEventListener("click",()=>{visibleCount+=PAGE_SIZE;render();});
-$("#searchBtn").addEventListener("click",load);
-$("#q").addEventListener("keydown",e=>{if(e.key==="Enter")load();});
+$("#searchBtn").addEventListener("click",()=>{load();$("#jobs").scrollIntoView({behavior:"smooth"});});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){load();$("#jobs").scrollIntoView({behavior:"smooth"});}});
 $("#region").addEventListener("change",load);
-document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{$("#q").value=b.dataset.q;load();}));
+document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{$("#q").value=b.dataset.q;load();$("#jobs").scrollIntoView({behavior:"smooth"});}));
 
 setSaved(getSaved());
 load();
