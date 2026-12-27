@@ -7,7 +7,7 @@ const parser = new Parser({timeout:12000});
 const PORT = process.env.PORT || 3000;
 const FEEDS_FILE = path.join(__dirname,"feeds.json");
 const CACHE_FILE = path.join(__dirname,"cache.json");
-app.use(express.static(path.join(__dirname,"public")));
+app.use(express.static(__dirname));
 app.use(express.json());
 
 function readJson(file, fallback){try{return JSON.parse(fs.readFileSync(file,"utf8"))}catch{return fallback}}
@@ -57,7 +57,7 @@ app.post("/api/refresh",async(req,res)=>{
   if(!process.env.ADMIN_KEY || req.get("x-admin-key")!==process.env.ADMIN_KEY) return res.status(401).json({error:"Unauthorized"});
   const jobs=await refreshJobs();res.json({ok:true,count:jobs.length,lastUpdated});
 });
-app.get("*",(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
+app.get("*",(req,res)=>res.sendFile(path.join(__dirname,"index.html")));
 refreshJobs().catch(console.error);
 setInterval(()=>refreshJobs().catch(console.error), Number(process.env.REFRESH_MINUTES||60)*60*1000);
 app.listen(PORT,()=>console.log(`Govt Jobs India running on ${PORT}`));
