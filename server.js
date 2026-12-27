@@ -1,0 +1,63 @@
+const express = require("express");
+const Parser = require("rss-parser");
+const path = require("path");
+const fs = require("fs");
+const app = express();
+const parser = new Parser({timeout:12000});
+const PORT = process.env.PORT || 3000;
+const FEEDS_FILE = path.join(__dirname,"feeds.json");
+const CACHE_FILE = path.join(__dirname,"cache.json");
+app.use(express.static(path.join(__dirname,"public")));
+app.use(express.json());
+
+function readJson(file, fallback){try{return JSON.parse(fs.readFileSync(file,"utf8"))}catch{return fallback}}
+let cache = readJson(CACHE_FILE, []);
+let lastUpdated = null;
+
+async function refreshJobs(){
+  const feeds = readJson(FEEDS_FILE, []);
+  const found = [];
+  for (const feed of feeds){
+    try{
+      const parsed = await parser.parseURL(feed.url);
+      for(const item of (parsed.items||[])){
+        const title = item.title || "Government recruitment update";
+        const link = item.link || feed.url;
+        found.push({
+          id: Buffer.from(link).toString("base64url").slice(0,24),
+          title, department:feed.department, region:feed.region,
+          category:feed.category || "Recruitment",
+          date:item.isoDate || item.pubDate || null,
+          deadline:null, qualification:"Check official notification",
+          location:feed.region, summary:item.contentSnippet || item.content || "",
+          link, source:feed.name, verifiedSource:feed.official === true
+        });
+      }
+    }catch(err){console.error("Feed failed:",feed.name,err.message)}
+  }
+  const unique = [...new Map(found.map(j=>[j.link,j])).values()]
+    .sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  if(unique.length){cache=unique;fs.writeFileSync(CACHE_FILE,JSON.stringify(cache,null,2));}
+  lastUpdated = new Date().toISOString();
+  return cache;
+}
+app.get("/api/jobs",(req,res)=>{
+  const q=(req.query.q||"").toLowerCase();
+  const region=req.query.region||"All";
+  const category=req.query.category||"All";
+  const jobs=cache.filter(j=>
+    (region==="All"||j.region===region) &&
+    (category==="All"||j.category===category) &&
+    (!q||[j.title,j.department,j.summary,j.qualification].join(" ").toLowerCase().includes(q))
+  );
+  res.json({jobs,lastUpdated,count:jobs.length,feedCount:readJson(FEEDS_FILE,[]).length});
+});
+app.get("/api/status",(req,res)=>res.json({lastUpdated,configuredFeeds:readJson(FEEDS_FILE,[]).length,jobs:cache.length}));
+app.post("/api/refresh",async(req,res)=>{
+  if(!process.env.ADMIN_KEY || req.get("x-admin-key")!==process.env.ADMIN_KEY) return res.status(401).json({error:"Unauthorized"});
+  const jobs=await refreshJobs();res.json({ok:true,count:jobs.length,lastUpdated});
+});
+app.get("*",(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
+refreshJobs().catch(console.error);
+setInterval(()=>refreshJobs().catch(console.error), Number(process.env.REFRESH_MINUTES||60)*60*1000);
+app.listen(PORT,()=>console.log(`Govt Jobs India running on ${PORT}`));

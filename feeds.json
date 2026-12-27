@@ -1,0 +1,18 @@
+[
+  {
+    "name":"Add official recruitment RSS feed",
+    "department":"Central Government",
+    "region":"India",
+    "category":"Recruitment",
+    "official":true,
+    "url":"https://REPLACE-WITH-AN-OFFICIAL-RSS-FEED"
+  },
+  {
+    "name":"Add Maharashtra government RSS feed",
+    "department":"Maharashtra Government",
+    "region":"Maharashtra",
+    "category":"Recruitment",
+    "official":true,
+    "url":"https://REPLACE-WITH-A-MAHARASHTRA-OFFICIAL-RSS-FEED"
+  }
+]
